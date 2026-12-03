@@ -211,7 +211,10 @@ export async function handleSendMessage(msg: ConsumeMessage, ch: Channel): Promi
               dueAt,
               status: 'queued',
               attempts: 0,
-              maxAttempts: config.maxSendAttempts,
+              maxAttempts:
+                Number.isFinite(config.maxSendAttempts) && config.maxSendAttempts > 0
+                  ? config.maxSendAttempts
+                  : 3,
               idempotencyKey,
             },
           },

@@ -49,7 +49,10 @@ export async function activateCampaign(campaignId: string) {
         dueAt,
         status: 'queued',
         attempts: 0,
-        maxAttempts: config.maxSendAttempts,
+        maxAttempts:
+          Number.isFinite(config.maxSendAttempts) && config.maxSendAttempts > 0
+            ? config.maxSendAttempts
+            : 3,
         idempotencyKey,
       });
     } else if (['cancelled', 'failed'].includes(job.status)) {

@@ -19,8 +19,15 @@ function required(name: string, fallback?: string): string {
   return value;
 }
 
+function envNumber(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 export const config = {
-  port: Number(process.env.PORT ?? 4000),
+  port: envNumber('PORT', 4000),
   mongodbUri: required('MONGODB_URI', 'mongodb://127.0.0.1:27017/outreach_task'),
   appUrl: required('APP_URL', 'http://localhost:4000'),
   frontendUrl: required('FRONTEND_URL', 'http://localhost:3000'),
@@ -38,9 +45,9 @@ export const config = {
   rabbitmqQueueSend: process.env.RABBITMQ_QUEUE_SEND ?? 'outreach.send',
   rabbitmqQueueEvents: process.env.RABBITMQ_QUEUE_EVENTS ?? 'outreach.events',
   rabbitmqQueueDlq: process.env.RABBITMQ_QUEUE_DLQ ?? 'outreach.dlq',
-  rabbitmqPrefetch: Number(process.env.RABBITMQ_PREFETCH ?? 5),
-  maxSendAttempts: Number(process.env.MAX_SEND_ATTEMPTS ?? 3),
-  dailySendLimit: Number(process.env.DAILY_SEND_LIMIT ?? 20),
+  rabbitmqPrefetch: envNumber('RABBITMQ_PREFETCH', 5),
+  maxSendAttempts: envNumber('MAX_SEND_ATTEMPTS', 3),
+  dailySendLimit: envNumber('DAILY_SEND_LIMIT', 20),
   dryRun: String(process.env.DRY_RUN ?? 'false') === 'true',
   nylas: {
     apiKey: process.env.NYLAS_API_KEY ?? '',

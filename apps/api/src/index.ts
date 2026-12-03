@@ -10,6 +10,9 @@ async function main() {
 
   await initRabbit();
   await seedAdmin();
+  console.log(
+    `[api] config maxSendAttempts=${config.maxSendAttempts} dailySendLimit=${config.dailySendLimit} dryRun=${config.dryRun}`
+  );
 
   const app = createApp();
   app.listen(config.port, () => {
