@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { api } from '@/lib/api';
+import { splitReplyBody } from '@/lib/emailReply';
 import { usePolling } from '@/lib/usePolling';
 
 type InboxItem = {
@@ -113,7 +114,11 @@ export default function InboxPage() {
                       '—'
                     )}
                   </td>
-                  <td>{item.snippet || item.subject}</td>
+                  <td>
+                    {splitReplyBody(item.bodyText || item.snippet || '').reply ||
+                      item.snippet ||
+                      item.subject}
+                  </td>
                   <td>
                     {item.classification ? (
                       <span className={`badge ${item.classification}`}>{item.classification}</span>
@@ -179,9 +184,25 @@ export default function InboxPage() {
             </span>
           </div>
           <strong>{selected.subject}</strong>
-          <p style={{ whiteSpace: 'pre-wrap', marginTop: '0.75rem' }}>
-            {selected.bodyText || selected.snippet || 'No reply body stored.'}
-          </p>
+          {(() => {
+            const { reply, quoted } = splitReplyBody(
+              selected.bodyText || selected.snippet || ''
+            );
+            return (
+              <>
+                <p className="muted" style={{ margin: '0.75rem 0 0.25rem' }}>
+                  Their reply
+                </p>
+                <p className="reply-text">{reply || 'No reply body stored.'}</p>
+                {quoted && (
+                  <details className="quoted-mail">
+                    <summary>Quoted original email</summary>
+                    <pre>{quoted}</pre>
+                  </details>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

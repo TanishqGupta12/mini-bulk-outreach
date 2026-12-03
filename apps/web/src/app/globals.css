@@ -347,6 +347,33 @@ textarea {
   border-left-color: var(--accent);
 }
 
+.reply-text {
+  white-space: pre-wrap;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.quoted-mail {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #f1f5f9;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.quoted-mail summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.quoted-mail pre {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 1fr;

@@ -3,6 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { api } from '@/lib/api';
+import { splitReplyBody } from '@/lib/emailReply';
 import { usePolling } from '@/lib/usePolling';
 
 type Prospect = {
@@ -101,26 +102,47 @@ export default function ProspectDetailPage() {
           <div className="empty">No messages yet.</div>
         ) : (
           <div className="timeline">
-            {conversations.map((c) => (
-              <div key={c._id} className={`timeline-item ${c.direction}`}>
-                <div className="row">
-                  <span className={`badge ${c.status}`}>{c.direction}</span>
-                  <span className={`badge ${c.status}`}>{c.status}</span>
-                  {c.stepNumber != null && <span className="badge">step {c.stepNumber}</span>}
-                  {c.classification && (
-                    <span className={`badge ${c.classification}`}>{c.classification}</span>
+            {conversations.map((c) => {
+              const isInbound = c.direction === 'inbound';
+              const { reply, quoted } = isInbound
+                ? splitReplyBody(c.bodyText || c.snippet || '')
+                : { reply: c.bodyText || c.snippet || '', quoted: '' };
+
+              return (
+                <div key={c._id} className={`timeline-item ${c.direction}`}>
+                  <div className="row">
+                    <span className={`badge ${c.status}`}>
+                      {isInbound ? 'their reply' : 'you sent'}
+                    </span>
+                    <span className={`badge ${c.status}`}>{c.status}</span>
+                    {c.stepNumber != null && <span className="badge">step {c.stepNumber}</span>}
+                    {c.classification && (
+                      <span className={`badge ${c.classification}`}>{c.classification}</span>
+                    )}
+                    <span className="muted" style={{ fontSize: '0.85rem' }}>
+                      {new Date(c.sentAt || c.repliedAt || c.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <strong>{c.subject}</strong>
+                  {isInbound ? (
+                    <>
+                      <p className="reply-text">{reply || '(empty reply)'}</p>
+                      {quoted && (
+                        <details className="quoted-mail">
+                          <summary>Quoted original email</summary>
+                          <pre>{quoted}</pre>
+                        </details>
+                      )}
+                    </>
+                  ) : (
+                    <p style={{ whiteSpace: 'pre-wrap' }}>{reply}</p>
                   )}
-                  <span className="muted" style={{ fontSize: '0.85rem' }}>
-                    {new Date(c.sentAt || c.repliedAt || c.createdAt).toLocaleString()}
-                  </span>
+                  <div className="muted" style={{ fontSize: '0.8rem' }}>
+                    msg: {c.providerMessageId || '—'} · thread: {c.threadId || '—'}
+                  </div>
                 </div>
-                <strong>{c.subject}</strong>
-                <p style={{ whiteSpace: 'pre-wrap' }}>{c.bodyText || c.snippet}</p>
-                <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  msg: {c.providerMessageId || '—'} · thread: {c.threadId || '—'}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
