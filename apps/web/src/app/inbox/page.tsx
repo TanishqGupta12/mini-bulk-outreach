@@ -9,6 +9,8 @@ type InboxItem = {
   _id: string;
   subject: string;
   snippet?: string;
+  bodyText?: string;
+  bodyHtml?: string;
   classification?: string;
   repliedAt?: string;
   createdAt: string;
@@ -18,6 +20,7 @@ type InboxItem = {
 
 export default function InboxPage() {
   const [items, setItems] = useState<InboxItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,6 +33,8 @@ export default function InboxPage() {
 
   usePolling(load, 3000);
 
+  const selected = items.find((item) => item._id === selectedId) ?? null;
+
   async function remove(id: string) {
     if (!confirm('Delete this inbox reply?')) return;
     setBusy(true);
@@ -39,6 +44,7 @@ export default function InboxPage() {
     setBusy(false);
     if (!res.success) setError(res.error.message);
     else {
+      if (selectedId === id) setSelectedId(null);
       setMessage('Inbox item deleted.');
       void load();
     }
@@ -53,6 +59,7 @@ export default function InboxPage() {
     setBusy(false);
     if (!res.success) setError(res.error.message);
     else {
+      setSelectedId(null);
       setMessage(`Deleted ${res.data.deleted} inbox item(s).`);
       void load();
     }
@@ -116,13 +123,22 @@ export default function InboxPage() {
                   </td>
                   <td>{new Date(item.repliedAt || item.createdAt).toLocaleString()}</td>
                   <td>
-                    <button
-                      className="btn danger"
-                      disabled={busy}
-                      onClick={() => void remove(item._id)}
-                    >
-                      Delete
-                    </button>
+                    <div className="row" style={{ gap: '0.5rem', justifyContent: 'flex-end' }}>
+                      <button
+                        className="btn secondary"
+                        type="button"
+                        onClick={() => setSelectedId(item._id === selectedId ? null : item._id)}
+                      >
+                        {item._id === selectedId ? 'Hide' : 'View'}
+                      </button>
+                      <button
+                        className="btn danger"
+                        disabled={busy}
+                        onClick={() => void remove(item._id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -130,6 +146,44 @@ export default function InboxPage() {
           </table>
         )}
       </div>
+
+      {selected && (
+        <div className="card" style={{ marginTop: '1rem' }}>
+          <div className="page-header" style={{ marginBottom: '0.75rem' }}>
+            <div>
+              <h3 style={{ margin: 0 }}>Reply details</h3>
+              <p className="muted" style={{ margin: '0.25rem 0 0' }}>
+                {selected.prospectId
+                  ? `${selected.prospectId.firstName} ${selected.prospectId.lastName} · ${selected.prospectId.email}`
+                  : 'Unknown prospect'}
+                {selected.campaignId ? ` · ${selected.campaignId.name}` : ''}
+              </p>
+            </div>
+            <div className="row" style={{ gap: '0.5rem' }}>
+              {selected.prospectId && (
+                <Link className="btn secondary" href={`/prospects/${selected.prospectId._id}`}>
+                  Full conversation
+                </Link>
+              )}
+              <button className="btn secondary" type="button" onClick={() => setSelectedId(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+          <div className="row" style={{ gap: '0.5rem', marginBottom: '0.75rem' }}>
+            {selected.classification && (
+              <span className={`badge ${selected.classification}`}>{selected.classification}</span>
+            )}
+            <span className="muted" style={{ fontSize: '0.85rem' }}>
+              {new Date(selected.repliedAt || selected.createdAt).toLocaleString()}
+            </span>
+          </div>
+          <strong>{selected.subject}</strong>
+          <p style={{ whiteSpace: 'pre-wrap', marginTop: '0.75rem' }}>
+            {selected.bodyText || selected.snippet || 'No reply body stored.'}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
