@@ -68,6 +68,12 @@ npm run dev:worker   # consumers + cron
 npm run dev:web      # :3000
 ```
 
+### 4.1 .  One script (API + worker + web)
+
+```bash
+  bash scripts/dev.sh
+```
+
 ### 5. Full Docker stack
 
 ```bash
