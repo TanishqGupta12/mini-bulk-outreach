@@ -1,0 +1,22 @@
+{
+  "name": "mini-bulk-outreach",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "dev:api": "npm run dev -w @outreach/api",
+    "dev:worker": "npm run dev -w @outreach/worker",
+    "dev:web": "npm run dev -w @outreach/web",
+    "build": "npm run build -w @outreach/shared && npm run build -w @outreach/db && npm run build -w @outreach/queue && npm run build -w @outreach/api && npm run build -w @outreach/worker && npm run build -w @outreach/web",
+    "test": "npm run test -w @outreach/shared && npm run test -w @outreach/api && npm run test -w @outreach/worker",
+    "seed": "npm run seed -w @outreach/api",
+    "smoke": "tsx scripts/smoke-dry-run.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
