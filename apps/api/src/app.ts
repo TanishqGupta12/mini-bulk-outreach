@@ -12,13 +12,36 @@ import dashboardRoutes from './routes/dashboard';
 import webhookRoutes from './routes/webhooks';
 import devRoutes from './routes/dev';
 
+function allowedCorsOrigins(): string[] {
+  const fromFrontend = config.frontendUrl
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return [...new Set([...fromFrontend, ...config.corsOrigins, 'http://localhost:3000'])];
+}
+
 export function createApp() {
   const app = express();
+  const origins = allowedCorsOrigins();
 
   app.use(
     cors({
-      origin: [config.frontendUrl, 'http://localhost:3000'],
+      origin(origin, callback) {
+        // Non-browser clients (curl, server-to-server) send no Origin.
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        if (origins.includes(origin) || origins.includes('*')) {
+          callback(null, true);
+          return;
+        }
+        console.warn(`[cors] blocked origin: ${origin}; allowed=${origins.join(',')}`);
+        callback(null, false);
+      },
       credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-api-key'],
     })
   );
 

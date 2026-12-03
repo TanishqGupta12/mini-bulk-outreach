@@ -24,6 +24,11 @@ export const config = {
   mongodbUri: required('MONGODB_URI', 'mongodb://127.0.0.1:27017/outreach_task'),
   appUrl: required('APP_URL', 'http://localhost:4000'),
   frontendUrl: required('FRONTEND_URL', 'http://localhost:3000'),
+  /** Comma-separated extra browser origins allowed by CORS (optional). */
+  corsOrigins: (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   jwtSecret: required('JWT_SECRET', 'dev-secret-change-me'),
   adminApiKey: process.env.ADMIN_API_KEY ?? '',
   seedAdminEmail: process.env.SEED_ADMIN_EMAIL ?? 'admin@example.com',
